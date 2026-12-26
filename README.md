@@ -6,4 +6,4 @@ Sito statico, senza installazione: apri `index.html` nel browser.
 - `index.html`: i testi.
 - `style.css`, `script.js`: grafica, calcolo della matrice, messaggio di prenotazione.
 - `img/`: illustrazioni originali, generate da `illustrazioni/` con `node genera.js` (richiede Playwright).
-- `fonts/`: Marcellus e Alegreya Sans, licenza OFL, ospitati qui e non caricati da Google.
+- `fonts/`: Elsie, Elsie Swash Caps, Marcellus e Alegreya Sans, licenza OFL, ospitati qui e non caricati da Google.
