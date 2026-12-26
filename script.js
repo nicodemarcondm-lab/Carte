@@ -28,12 +28,13 @@ function matrice() {
   const giro = [a, riduci(a + b), b, riduci(b + c), c, riduci(c + k), k, riduci(k + a)];
   const P = giro.map((n, i) => { const t = Math.PI + i * Math.PI / 4; return [300 + 232 * Math.cos(t), 300 + 232 * Math.sin(t), n]; });
   const poli = i => P.filter((_, j) => j % 2 == i).map(p => p[0] + ',' + p[1]).join(' ');
-  const nodo = ([x, y, n], r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#e9dfd0" stroke-width="1.5"/><text x="${x}" y="${y + r * .32}" font-size="${r * .95}">${n}</text>`;
-  $('ottagono').innerHTML = `<g fill="none" stroke="#e9dfd0"><g stroke-opacity=".4"><circle cx="300" cy="300" r="288"/><circle cx="300" cy="300" r="232"/><circle cx="300" cy="300" r="104"/>${P.map(p => `<path d="M300 300L${p[0]} ${p[1]}"/>`).join('')}</g>
-    <polygon points="${poli(1)}" stroke-width="1.5" stroke-opacity=".7"/><polygon points="${poli(0)}" stroke-width="2"/></g>
-    ${P.map((p, i) => nodo(p, i % 2 ? 25 : 38, i % 2 ? '#120a0c' : '#4a0f1c')).join('')}${nodo([300, 300, e], 50, '#8c1a2c')}`;
-  $('punti').innerHTML = [['Carattere', a], ['Talenti', b], ['Materia', c], ['Compito karmico', k], ['Centro', e]]
-    .map(([t, n]) => `<li><span>${t}</span><strong>${arcani[n - 1]}</strong><b>${n}</b></li>`).join('');
+  const crema = '#fff3e8', rosso = '#960a24';
+  const nodo = ([x, y, n], r, f, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${crema}" stroke-width="2"/><text x="${x}" y="${y + r * .34}" font-size="${r}" fill="${c}">${n}</text>`;
+  $('ottagono').innerHTML = `<g fill="none" stroke="${crema}"><g stroke-opacity=".5"><circle cx="300" cy="300" r="290"/><circle cx="300" cy="300" r="280"/><circle cx="300" cy="300" r="232"/>${P.map(p => `<path d="M300 300L${p[0]} ${p[1]}"/>`).join('')}</g>
+    <polygon points="${poli(1)}" stroke-width="2"/><polygon points="${poli(0)}" fill="#f9b1b6" fill-opacity=".16" stroke-width="3"/></g>
+    ${P.map((p, i) => i % 2 ? nodo(p, 25, rosso, crema) : nodo(p, 40, crema, rosso)).join('')}${nodo([300, 300, e], 56, '#f9b1b6', rosso)}`;
+  $('punti').innerHTML = [['Carattere', a], ['Talenti', b], ['Centro', e], ['Materia', c], ['Compito karmico', k]]
+    .map(([t, n]) => `<li><img src="img/arcani/${n}.webp" width="348" height="533" alt=""><span>${t}, ${n}</span><strong>${arcani[n - 1]}</strong></li>`).join('');
   if (v !== '1990-03-14') { $('nota').textContent = ''; nascita = v.split('-').reverse().join('/'); } else nascita = '';
   scrivi();
 }
