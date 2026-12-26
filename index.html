@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Isabel cartomanzia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Isabel: cartomanzia, lettura delle mani, letture sciamaniche, matrice del destino e pendolo. Scegli la lettura e scrivimi per prenotare.">
+<meta name="theme-color" content="#08060c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f0818'/%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23f8a233'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#carte">Vai alle letture</a>
+<header>
+  <a class="logo" href="#inizio">Isabel</a>
+  <nav aria-label="Letture">
+    <a href="#carte">Carte</a><a href="#mano">Mano</a><a href="#sciamanica">Sciamanica</a><a href="#matrice">Matrice</a><a href="#pendolo">Pendolo</a><a class="go" href="#prenota">Prenota</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" id="inizio">
+    <img src="img/sfera.webp" width="2400" height="1500" alt="Una mano con le unghie rosse su una sfera di cristallo: dentro, una nuvola dorata e un germoglio. Un serpente è avvolto alla base." fetchpriority="high">
+    <div>
+      <h1>Porta una domanda.<br>La leggiamo insieme.</h1>
+      <p>Sono Isabel. Leggo le carte, le mani, i simboli sciamanici, la matrice del destino e il pendolo.</p>
+      <p class="act"><a class="btn" href="#prenota">Prenota una lettura</a><a class="lnk" href="#matrice">Calcola la tua matrice</a></p>
+    </div>
+  </section>
+
+  <section class="split" id="carte">
+    <div class="txt">
+      <h2>Cartomanzia</h2>
+      <p class="big">Per quando sei davanti a una scelta e hai bisogno di vederla da fuori.</p>
+      <p>Mescolo pensando alla tua domanda, poi dispongo le carte e te le racconto una per una: cosa c'è adesso, cosa si muove sotto, dove porta la strada che hai preso.</p>
+      <h3>Come prepararti</h3>
+      <p>Pensa a una situazione precisa: amore, lavoro, famiglia, un passaggio della vita. «Cosa mi aiuta a…» apre più di un semplice sì o no.</p>
+      <p class="price" data-price="carte"></p>
+      <a class="btn" href="#prenota" data-s="carte">Prenota le carte</a>
+    </div>
+    <img src="img/carte.webp" width="1400" height="1600" loading="lazy" alt="Tre tarocchi, la Luna, il Sole e le Stelle, su una parete di damasco bordeaux e velluto.">
+  </section>
+
+  <section class="split rev" id="mano">
+    <img src="img/mano.webp" width="1400" height="1600" loading="lazy" alt="Il palmo di una mano con le linee in rosso e i simboli dei pianeti sui monti.">
+    <div class="txt">
+      <h2>Lettura delle mani</h2>
+      <p class="big">Per conoscerti attraverso un segno che porti sempre con te.</p>
+      <p>Guardo la forma della mano, le linee e i monti, e come si parlano tra loro.</p>
+      <dl>
+        <div><dt>Linea del cuore</dt><dd>come ami e come ti leghi</dd></div>
+        <div><dt>Linea della testa</dt><dd>come pensi e come decidi</dd></div>
+        <div><dt>Linea della vita</dt><dd>energia, radici, cambiamenti. Non dice quanto vivrai</dd></div>
+        <div><dt>Linea del destino</dt><dd>direzione, lavoro, vocazione</dd></div>
+      </dl>
+      <p class="price" data-price="mano"></p>
+      <a class="btn" href="#prenota" data-s="mano">Prenota la lettura della mano</a>
+    </div>
+  </section>
+
+  <section class="over" id="sciamanica">
+    <img src="img/serpente.webp" width="2400" height="1500" loading="lazy" alt="Un grande serpente arancione e nero avvolto intorno a un mandala, sotto il sole e la luna.">
+    <div class="txt">
+      <h2>Letture sciamaniche</h2>
+      <p class="big">Per quando le parole non bastano e serve un'immagine.</p>
+      <p>Lavoro con i simboli della natura e gli animali guida. Il serpente, per esempio, parla di muta: ciò che sei pronta o pronto a lasciare.</p>
+      <p>Non serve una domanda precisa: basta dirmi che momento stai attraversando.</p>
+      <p class="price" data-price="sciamanica"></p>
+      <a class="btn" href="#prenota" data-s="sciamanica">Prenota una lettura sciamanica</a>
+    </div>
+  </section>
+
+  <section id="matrice">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Matrice del destino</h2>
+        <p class="big">La tua data di nascita, tradotta in arcani.</p>
+        <p>Ogni numero della data si riduce fino a 22 e corrisponde a un arcano maggiore. Inserisci la tua e guarda i cinque punti principali.</p>
+        <label for="nascita">Data di nascita</label>
+        <input id="nascita" type="date" value="1990-03-14" min="1900-01-01">
+        <p class="note" id="nota" role="status">La data mostrata è un esempio.</p>
+      </div>
+      <svg id="ottagono" viewBox="0 0 600 600" role="img" aria-label="Schema della matrice del destino"></svg>
+      <div class="esito">
+        <ul id="punti"></ul>
+        <p>Questo è lo scheletro. Nella lettura completa uniamo i punti: talenti, relazioni, denaro e compiti da sciogliere.</p>
+        <p class="price" data-price="matrice"></p>
+        <a class="btn" href="#prenota" data-s="matrice">Prenota la lettura completa</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="pendolo">
+    <img src="img/pendolo.webp" width="2400" height="1500" loading="lazy" alt="Un pendolo di cristallo viola sospeso su sette cerchi colorati, in un paesaggio lunare magenta.">
+    <div class="wrap">
+      <div>
+        <h2>Pendolo</h2>
+        <p class="big">Uno strumento, due modi di usarlo.</p>
+      </div>
+      <article>
+        <h3>Per le risposte</h3>
+        <p>Domande chiuse, una alla volta: il pendolo si muove per il sì, per il no, o resta fermo. Porta domande brevi e concrete.</p>
+        <p class="price" data-price="pendoloRisposte"></p>
+        <a class="btn" href="#prenota" data-s="pendoloRisposte">Prenota le risposte</a>
+      </article>
+      <article>
+        <h3>Per bilanciare i chakra</h3>
+        <p>Passo il pendolo sui sette centri, ascolto dove il movimento è debole o irregolare e lavoro lì per riportare equilibrio.</p>
+        <p class="price" data-price="pendoloChakra"></p>
+        <a class="btn" href="#prenota" data-s="pendoloChakra">Prenota il bilanciamento</a>
+      </article>
+    </div>
+    <ol class="chakra" aria-label="I sette chakra">
+      <li>Radice</li><li>Sacrale</li><li>Plesso solare</li><li>Cuore</li><li>Gola</li><li>Terzo occhio</li><li>Corona</li>
+    </ol>
+  </section>
+
+  <section id="prenota">
+    <form class="wrap">
+      <div>
+        <h2>Prenota la tua lettura</h2>
+        <p class="big">Scegli, scrivi due righe, mandami il messaggio. Data e costo li confermiamo insieme prima di iniziare.</p>
+        <fieldset>
+          <legend>Quale lettura?</legend>
+          <div class="opts" id="scelte"></div>
+        </fieldset>
+      </div>
+      <div>
+        <label for="nome">Come ti chiami?</label>
+        <input id="nome" autocomplete="given-name" maxlength="60">
+        <label for="quando">Quando ti va bene?</label>
+        <input id="quando" maxlength="100" placeholder="Per esempio: giovedì sera">
+        <label for="domanda">Cosa vuoi chiedere? (facoltativo)</label>
+        <textarea id="domanda" rows="3" maxlength="600"></textarea>
+        <div class="msg"><h3>Il tuo messaggio</h3><p id="testo"></p></div>
+        <p class="act" id="invio"><button class="btn" type="button" id="copia">Copia il messaggio</button></p>
+        <p class="note" id="stato" role="status"></p>
+      </div>
+    </form>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p class="logo">Isabel</p>
+    <p>Le letture sono un momento di riflessione e intrattenimento, riservato a persone maggiorenni. Non prevedono il futuro con certezza e non sostituiscono il parere di medici, psicologi, avvocati o consulenti finanziari. Il bilanciamento dei chakra non è una terapia.</p>
+    <p>Questo sito non usa cookie e non salva i dati che scrivi: restano sul tuo dispositivo finché non mi mandi il messaggio.</p>
+    <p id="contatti"></p>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
