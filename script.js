@@ -28,16 +28,12 @@ function matrice() {
   const giro = [a, riduci(a + b), b, riduci(b + c), c, riduci(c + k), k, riduci(k + a)];
   const P = giro.map((n, i) => { const t = Math.PI + i * Math.PI / 4; return [300 + 232 * Math.cos(t), 300 + 232 * Math.sin(t), n]; });
   const poli = i => P.filter((_, j) => j % 2 == i).map(p => p[0] + ',' + p[1]).join(' ');
-  const ink = '#2a0b33', col = ['#2f62d0', 0, '#8347bd', 0, '#f2a51c', 0, '#d3263f', 0], centro = '#86c24a', su = f => f === '#f2a51c' || f === centro ? ink : '#fff';
-  const nodo = ([x, y, n], r, f) => `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="#f6e9f4" stroke="${ink}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${ink}" stroke-width="3"/><path d="M${x - r * .72} ${y - r * .2}A${r * .75} ${r * .75} 0 0 1 ${x + r * .1} ${y - r * .74}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/><text x="${x}" y="${y + r * .34}" font-size="${r}" fill="${su(f)}">${n}</text>`;
-  const petali = Array.from({ length: 16 }, (_, i) => `<path d="M0-62C17-80 13-100 0-118-13-100-17-80 0-62Z" transform="translate(300 300) rotate(${i * 22.5})" fill="${i % 2 ? '#f7b6cf' : '#ffd36a'}" stroke="${ink}" stroke-width="2"/>`).join('');
-  const raggi = Array.from({ length: 72 }, (_, i) => `<path d="M300 14V${i % 9 ? 26 : 34}" transform="rotate(${i * 5} 300 300)"/>`).join('');
-  $('ottagono').innerHTML = `<g fill="none" stroke="${ink}" stroke-width="2"><circle cx="300" cy="300" r="286" fill="#f6e9f4"/><circle cx="300" cy="300" r="232"/>${raggi}</g>
-    <polygon points="${poli(1)}" fill="#7fb4f2" fill-opacity=".4" stroke="${ink}" stroke-width="4"/><polygon points="${poli(0)}" fill="#c79be8" fill-opacity=".42" stroke="${ink}" stroke-width="4"/>
-    <g stroke="${ink}" stroke-width="2">${P.map(p => `<path d="M300 300L${p[0]} ${p[1]}"/>`).join('')}</g>${petali}
-    ${P.map((p, i) => i % 2 ? nodo(p, 25, '#6d4a86') : nodo(p, 40, col[i])).join('')}${nodo([300, 300, e], 52, centro)}`;
-  $('punti').innerHTML = [['Carattere', a, col[0]], ['Talenti', b, col[2]], ['Materia', c, col[4]], ['Compito karmico', k, col[6]], ['Centro', e, centro]]
-    .map(([t, n, f]) => `<li><b style="background:${f};color:${su(f)}">${n}</b><span><strong>${arcani[n - 1]}</strong>${t}</span></li>`).join('');
+  const nodo = ([x, y, n], r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#e9dfd0" stroke-width="1.5"/><text x="${x}" y="${y + r * .32}" font-size="${r * .95}">${n}</text>`;
+  $('ottagono').innerHTML = `<g fill="none" stroke="#e9dfd0"><g stroke-opacity=".4"><circle cx="300" cy="300" r="288"/><circle cx="300" cy="300" r="232"/><circle cx="300" cy="300" r="104"/>${P.map(p => `<path d="M300 300L${p[0]} ${p[1]}"/>`).join('')}</g>
+    <polygon points="${poli(1)}" stroke-width="1.5" stroke-opacity=".7"/><polygon points="${poli(0)}" stroke-width="2"/></g>
+    ${P.map((p, i) => nodo(p, i % 2 ? 25 : 38, i % 2 ? '#120a0c' : '#4a0f1c')).join('')}${nodo([300, 300, e], 50, '#8c1a2c')}`;
+  $('punti').innerHTML = [['Carattere', a], ['Talenti', b], ['Materia', c], ['Compito karmico', k], ['Centro', e]]
+    .map(([t, n]) => `<li><span>${t}</span><strong>${arcani[n - 1]}</strong><b>${n}</b></li>`).join('');
   if (v !== '1990-03-14') { $('nota').textContent = ''; nascita = v.split('-').reverse().join('/'); } else nascita = '';
   scrivi();
 }
