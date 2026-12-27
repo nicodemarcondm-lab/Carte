@@ -1,7 +1,7 @@
 {
   // Pubblicazione su Cloudflare: a ogni modifica su GitHub il sito si aggiorna da solo.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "isabel-cartomante",
+  "name": "carte",
   "main": "server/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./", "run_worker_first": ["/api/*"] },
