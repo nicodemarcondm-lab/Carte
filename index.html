@@ -4,31 +4,39 @@
 <meta charset="utf-8">
 <title>Isabel cartomanzia</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Isabel: cartomanzia, lettura della mano, letture sciamaniche, matrice del destino e pendolo. Scegli la lettura e scrivimi per prenotare.">
+<meta name="description" content="Isabel: cartomanzia, lettura della mano, letture sciamaniche, matrice del destino, pendolo ed eventi privati. Scegli la lettura e scrivimi per prenotare.">
 <meta name="theme-color" content="#f9b1b6">
+<meta property="og:title" content="Isabel cartomanzia">
+<meta property="og:description" content="Cartomanzia e letture simboliche, per vederci più chiaro.">
+<meta property="og:image" content="https://nicodemarcondm-lab.github.io/Carte/img/home.webp?v=5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23960a24'/%3E%3Cpath d='M16 5l2.4 8.6L27 16l-8.6 2.4L16 27l-2.4-8.6L5 16l8.6-2.4z' fill='%23fbd3d6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <a class="skip" href="#carte">Vai alle letture</a>
 <header>
   <a class="logo" href="#inizio">Isabel</a>
-  <nav aria-label="Menu">
-    <a href="#carte">Carte</a><a href="#mano">Mano</a><a href="#sciamanica">Sciamanica</a><a href="#matrice">Matrice</a><a href="#pendolo">Pendolo</a><a class="go" href="#prenota">Prenota</a>
+  <nav id="menu" aria-label="Menu">
+    <a href="#carte">Carte</a><a href="#mano">Mano</a><a href="#sciamanica">Sciamanica</a><a href="#matrice">Matrice</a><a href="#pendolo">Pendolo</a><a href="#eventi">Eventi</a><a href="#chi-sono">Chi sono</a><a href="#recensioni">Recensioni</a>
   </nav>
+  <a class="btn go" href="#prenota">Prenota</a>
+  <button id="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 <main>
   <section class="hero" id="inizio">
-    <img src="img/home.webp" width="2000" height="1250" alt="Un tavolino rotondo coperto di velluto rosso, con tarocchi, tre candele accese e una coppa di cristallo, su fondo rosa." fetchpriority="high">
+    <picture>
+      <source media="(max-width:680px)" srcset="img/home-verticale.webp?v=5" width="1100" height="1600">
+      <img src="img/home.webp?v=5" width="2000" height="1250" alt="Un tavolino rotondo coperto di velluto rosso, con tarocchi, tre candele accese e una coppa di cristallo, su fondo rosa." fetchpriority="high">
+    </picture>
     <div>
       <h1>Isabel</h1>
       <p class="sub">Cartomanzia e letture simboliche, per vederci più chiaro.</p>
-      <p><a class="btn" href="#prenota">Prenota una lettura</a></p>
+      <a class="btn" href="#prenota">Prenota una lettura</a>
     </div>
   </section>
 
   <section class="due" id="carte">
-    <img src="img/carte.webp" width="1400" height="1500" loading="lazy" alt="Tre tarocchi su velluto rosso, la Luna, la Papessa e la Giustizia, accanto al mazzo e a una candela.">
+    <img src="img/carte.webp?v=5" width="1400" height="1500" loading="lazy" alt="Tre tarocchi su velluto rosso, la Luna, la Sacerdotessa e l’Imperatore, accanto al mazzo e a una candela.">
     <div class="txt">
       <h2>Carto&shy;manzia</h2>
       <p class="sub">Una domanda, un mazzo, uno sguardo nuovo.</p>
@@ -42,22 +50,17 @@
   <section class="due inv" id="mano">
     <div class="txt">
       <h2>Lettura della mano</h2>
-      <p class="sub">Quattro linee per cominciare a conoscersi.</p>
-      <dl>
-        <div><dt>Cuore</dt><dd>Come ami, come ti leghi, come ti proteggi.</dd></div>
-        <div><dt>Testa</dt><dd>Come pensi e come prendi le decisioni.</dd></div>
-        <div><dt>Vita</dt><dd>Energia, radici, cambiamenti. Non quanto vivrai.</dd></div>
-        <div><dt>Destino</dt><dd>Direzione, lavoro, vocazione.</dd></div>
-      </dl>
-      <p>Poi guardo la forma della mano, le dita e i monti. Nessun segno si legge da solo.</p>
+      <p class="sub">La tua storia, sul palmo della mano.</p>
+      <p>Guardo la forma, le dita, i segni che il tempo ha lasciato. Ogni mano è diversa, e nessun segno si legge da solo.</p>
+      <p>Ne esce un ritratto di come sei, di come scegli e delle risorse che hai già con te.</p>
       <p class="price" data-price="mano"></p>
       <a class="btn" href="#prenota" data-s="mano">Prenota la mano</a>
     </div>
-    <img src="img/mano.webp" width="1400" height="1700" loading="lazy" alt="Una mano di porcellana bianca, con le linee del cuore, della testa, della vita e del destino dipinte in rosso.">
+    <img src="img/mano.webp?v=5" width="1400" height="1700" loading="lazy" alt="Una mano di porcellana bianca aperta, su una base rossa e fondo verde acqua.">
   </section>
 
   <section class="due" id="sciamanica">
-    <img src="img/sciamanica.webp" width="1400" height="1500" loading="lazy" alt="Un tamburo con un sole e una luna dipinti, un battente, due piume e alcune pietre, su fondo giallo.">
+    <img src="img/sciamanica.webp?v=5" width="1400" height="1500" loading="lazy" alt="Un tamburo con un sole e una luna dipinti, un battente, due piume e alcune pietre, su fondo giallo.">
     <div class="txt">
       <h2>Letture sciamaniche</h2>
       <p class="sub">Quando le parole non bastano, si parte da un'immagine.</p>
@@ -109,20 +112,67 @@
         </article>
       </div>
     </div>
-    <img src="img/pendolo.webp" width="1400" height="1500" loading="lazy" alt="Un pendolo di ametista sospeso su un quadrante bianco con sette pietre, una per ogni chakra, su fondo lilla.">
+    <img src="img/pendolo.webp?v=5" width="1400" height="1500" loading="lazy" alt="Un pendolo di ametista sospeso su un quadrante bianco con sette pietre, una per ogni chakra, su fondo lilla.">
   </section>
 
-  <section id="fiducia">
-    <h2>Come lavoro</h2>
-    <div>
-      <article><h3>Chiarezza</h3><p>Giorno, durata e costo li concordiamo prima. Nessuna sorpresa dopo.</p></article>
-      <article><h3>Riserva&shy;tezza</h3><p>Quello che mi racconti resta tra noi.</p></article>
-      <article><h3>Rispetto</h3><p>Niente paura e niente pressioni. Non parlo di malattie né di morte, e la scelta resta sempre tua.</p></article>
+  <section class="due" id="eventi">
+    <img src="img/eventi.webp?v=5" width="1400" height="1500" loading="lazy" alt="Un tavolo rosa con cinque tarocchi aperti a ventaglio, tre coppe e tre candele accese, su fondo blu.">
+    <div class="txt">
+      <h2>Eventi privati</h2>
+      <p class="sub">Le carte, ospiti della tua serata.</p>
+      <p>Un compleanno, una cena tra poche persone, una festa, un evento aziendale. Porto le letture dove sei tu: brevi, personali, per chi ha voglia di sedersi e ascoltare.</p>
+      <p>Raccontami la data, il luogo e quante persone sarete. Il resto lo costruiamo insieme.</p>
+      <p class="price" data-price="evento"></p>
+      <a class="btn" href="#prenota" data-s="evento">Chiedi per il tuo evento</a>
     </div>
   </section>
 
+  <section class="due inv" id="chi-sono">
+    <div class="txt">
+      <h2>Chi sono</h2>
+      <p class="sub">Mi chiamo Isabel. L’esoterismo non è qualcosa che pratico di tanto in tanto: è il modo in cui osservo il mondo, da sempre.</p>
+      <p>La mia storia inizia da bambina, accanto a mia nonna, che mi ha trasmesso il sapere antico delle carte non come un gioco, ma come un linguaggio fatto di ascolto, simboli e rispetto. Con il tempo, quel filo familiare si è trasformato in studio costante: ho seguito numerosi corsi e percorsi di formazione in cartomanzia, chiromanzia, letture sciamane e altre discipline simboliche, integrando la tradizione orale con una pratica quotidiana, concreta e consapevole.</p>
+      <p>Accanto a questo cammino, ho coltivato una formazione accademica rigorosa — due lauree presso l’Università Cattolica in Economia e in Lingue — e parlo cinque lingue. Questo doppio sguardo mi permette di muovermi con lucidità tra mondi e culture diverse, e di tradurre i messaggi simbolici con chiarezza, senza ambiguità né forzature.</p>
+      <p>Nel mio lavoro offro spazi di ascolto e lettura dedicati a chi attraversa un momento di scelta, cambiamento o ricerca. Che si tratti di carte, della linea di una mano o di una lettura sciamana, il mio obiettivo è lo stesso: darti una chiave di lettura onesta, profonda e radicata nella realtà che stai vivendo.</p>
+    </div>
+    <img src="img/chi-sono.webp?v=5" width="896" height="1187" loading="lazy" alt="Ritratto di una donna con lunghi capelli scuri e un abito giallo di pizzo, che tiene tra le mani una sfera di cristallo davanti a un tendaggio di velluto verde.">
+  </section>
+
+  <section id="come-lavoro">
+    <h2>Come lavoro</h2>
+    <div class="tre">
+      <article><h3>Chiarezza</h3><p>Giorno, durata e costo li concordiamo prima. Nessuna sorpresa dopo.</p></article>
+      <article><h3>Riserva&shy;tezza</h3><p>Quello che mi racconti resta tra noi.</p></article>
+      <article><h3>Recensioni</h3><p>Le parole di chi ha già fatto una lettura con me. <a href="#recensioni">Leggi o scrivi la tua</a></p></article>
+    </div>
+  </section>
+
+  <section id="recensioni">
+    <div>
+      <h2>Recensioni</h2>
+      <p class="sub" id="vuoto">Ancora nessuna recensione. La prima può essere la tua.</p>
+      <ul id="elenco"></ul>
+    </div>
+    <form id="frecensione">
+      <h3>Scrivi la tua</h3>
+      <fieldset>
+        <legend>Il tuo voto</legend>
+        <div class="stelle" id="stelle"></div>
+      </fieldset>
+      <label for="rnome">Nome o iniziali</label>
+      <input id="rnome" autocomplete="given-name" maxlength="40">
+      <label for="rlettura">Quale lettura hai fatto?</label>
+      <select id="rlettura"></select>
+      <label for="rtesto">Com’è andata?</label>
+      <textarea id="rtesto" rows="4" maxlength="600"></textarea>
+      <p class="note">La leggo e poi la pubblico qui. Mandandomela accetti che compaia con il nome che hai scritto.</p>
+      <p class="act" id="rinvio"><button class="btn" type="button" id="rcopia">Copia la recensione</button></p>
+      <p class="note" id="rstato" role="status"></p>
+    </form>
+  </section>
+
   <section id="prenota">
-    <form>
+    <form id="fprenota">
       <div>
         <h2>Prenota</h2>
         <p class="sub">Scegli la lettura e scrivimi due righe.</p>
@@ -136,7 +186,7 @@
         <input id="nome" autocomplete="given-name" maxlength="60">
         <label for="quando">Quando ti va bene?</label>
         <input id="quando" maxlength="100" placeholder="Per esempio: giovedì sera">
-        <label for="domanda">Cosa vuoi chiedere? (facoltativo)</label>
+        <label for="domanda" id="ldomanda">Cosa vuoi chiedere? (facoltativo)</label>
         <textarea id="domanda" rows="3" maxlength="600"></textarea>
         <div class="msg"><h3>Il tuo messaggio</h3><p id="testo"></p></div>
         <p class="act" id="invio"><button class="btn" type="button" id="copia">Copia il messaggio</button></p>
@@ -151,7 +201,7 @@
   <p>Questo sito non usa cookie e non salva i dati che scrivi: restano sul tuo dispositivo finché non mi mandi il messaggio. Tarocchi: mazzo Rider-Waite, 1909, illustrato da Pamela Colman Smith.</p>
   <p id="contatti"></p>
 </footer>
-<script src="config.js"></script>
-<script src="script.js"></script>
+<script src="config.js?v=5"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>

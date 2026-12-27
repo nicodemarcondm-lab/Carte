@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id);
 const letture = {
   carte: 'Cartomanzia', mano: 'Lettura della mano', sciamanica: 'Lettura sciamanica',
-  matrice: 'Matrice del destino', pendoloRisposte: 'Pendolo: risposte', pendoloChakra: 'Pendolo: bilanciamento dei chakra'
+  matrice: 'Matrice del destino', pendoloRisposte: 'Pendolo: risposte', pendoloChakra: 'Pendolo: bilanciamento dei chakra',
+  evento: 'Evento privato'
 };
 
 // Prezzi e contatti da config.js
@@ -17,7 +18,7 @@ if (CONFIG.partitaIva) contatti.push('P. IVA ' + CONFIG.partitaIva);
 contatti.forEach((c, i) => $('contatti').append(i ? ' · ' : '', c));
 
 // Matrice del destino
-const arcani = ['Il Bagatto', 'La Papessa', "L’Imperatrice", "L’Imperatore", 'Il Papa', 'Gli Amanti', 'Il Carro', 'La Giustizia', "L’Eremita", 'La Ruota della Fortuna', 'La Forza', "L’Appeso", 'La Morte', 'La Temperanza', 'Il Diavolo', 'La Torre', 'Le Stelle', 'La Luna', 'Il Sole', 'Il Giudizio', 'Il Mondo', 'Il Matto'];
+const arcani = ['Il Bagatto', 'La Sacerdotessa', "L’Imperatrice", "L’Imperatore", 'Il Papa', 'Gli Amanti', 'Il Carro', 'La Giustizia', "L’Eremita", 'La Ruota della Fortuna', 'La Forza', "L’Appeso", 'La Morte', 'La Temperanza', 'Il Diavolo', 'La Torre', 'Le Stelle', 'La Luna', 'Il Sole', 'Il Giudizio', 'Il Mondo', 'Il Matto'];
 const riduci = n => { while (n > 22) n = [...String(n)].reduce((s, c) => s + +c, 0); return n; };
 let nascita = '';
 function matrice() {
@@ -42,14 +43,16 @@ function matrice() {
 // Messaggio di prenotazione
 $('scelte').innerHTML = Object.keys(letture).map((k, i) => `<label for="s-${k}"><input type="radio" name="lettura" id="s-${k}" value="${k}"${i ? '' : ' checked'}><span>${letture[k]}</span><small></small></label>`).join('');
 for (const k in letture) $('s-' + k).parentNode.querySelector('small').textContent = CONFIG.prezzi[k] || '';
-const form = document.forms[0], invio = $('invio');
+const form = $('fprenota'), invio = $('invio');
 const bWa = wa && link('Invia su WhatsApp', '#', 'btn'), bMail = mail && link('Invia per email', '#', 'btn');
 if (bMail) invio.prepend(bMail);
 if (bWa) invio.prepend(bWa);
 if (ig) invio.append(link('Apri Instagram', 'https://ig.me/m/' + ig, 'lnk'));
 function scrivi() {
   const s = form.elements.lettura.value, nome = $('nome').value.trim(), q = $('quando').value.trim(), dom = $('domanda').value.trim();
-  const t = [`Ciao Isabel${nome ? ', sono ' + nome : ''}! Vorrei prenotare: ${letture[s]}.`, s === 'matrice' && nascita && `Sono nata/o il ${nascita}.`, q && `Quando: ${q}.`, dom && `La mia domanda: ${dom}`].filter(Boolean).join('\n');
+  const ev = s === 'evento';
+  $('ldomanda').textContent = ev ? 'Dove, e quante persone sarete?' : 'Cosa vuoi chiedere? (facoltativo)';
+  const t = [`Ciao Isabel${nome ? ', sono ' + nome : ''}! ${ev ? 'Vorrei le tue letture a un evento privato' : 'Vorrei prenotare: ' + letture[s]}.`, s === 'matrice' && nascita && `Sono nata/o il ${nascita}.`, q && `Quando: ${q}.`, dom && `${ev ? 'L’evento' : 'La mia domanda'}: ${dom}`].filter(Boolean).join('\n');
   $('testo').textContent = t; $('stato').textContent = '';
   if (bWa) bWa.href = `https://wa.me/${wa}?text=${encodeURIComponent(t)}`;
   if (bMail) bMail.href = `mailto:${mail}?subject=${encodeURIComponent('Prenotazione: ' + letture[s])}&body=${encodeURIComponent(t)}`;
@@ -57,10 +60,48 @@ function scrivi() {
 form.addEventListener('input', scrivi);
 form.addEventListener('submit', e => e.preventDefault());
 document.querySelectorAll('[data-s]').forEach(a => a.addEventListener('click', () => { $('s-' + a.dataset.s).checked = true; scrivi(); }));
-$('copia').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('testo').textContent); $('stato').textContent = 'Copiato. Ora incollalo in un messaggio per me.'; }
-  catch { getSelection().selectAllChildren($('testo')); $('stato').textContent = 'Ho selezionato il testo: copialo e mandamelo.'; }
+const copia = async (testo, stato) => {
+  try { await navigator.clipboard.writeText(testo); stato.textContent = 'Copiato. Ora incollalo in un messaggio per me.'; }
+  catch { stato.textContent = 'La copia automatica non è riuscita: seleziona il testo e copialo a mano.'; }
+};
+$('copia').addEventListener('click', () => copia($('testo').textContent, $('stato')));
+
+// Recensioni: quelle pubblicate stanno in config.js, quelle nuove arrivano come messaggio
+const el = (tag, testo, cls) => Object.assign(document.createElement(tag), { textContent: testo || '', className: cls || '' });
+const pubblicate = CONFIG.recensioni || [];
+$('vuoto').hidden = pubblicate.length > 0;
+pubblicate.forEach(r => {
+  const li = el('li'), v = Math.min(5, Math.max(1, Math.round(r.voto) || 5)), st = el('p', '★'.repeat(v) + '☆'.repeat(5 - v), 'voto');
+  st.setAttribute('role', 'img'); st.setAttribute('aria-label', v + ' stelle su 5');
+  li.append(st, el('blockquote', r.testo), el('p', [r.nome, r.lettura].filter(Boolean).join(', '), 'firma'));
+  $('elenco').append(li);
 });
+$('stelle').innerHTML = [5, 4, 3, 2, 1].map(n => `<input type="radio" name="voto" id="v${n}" value="${n}"><label for="v${n}" aria-label="${n} ${n === 1 ? 'stella' : 'stelle'}">★</label>`).join('');
+Object.values(letture).forEach(t => $('rlettura').append(new Option(t)));
+const fr = $('frecensione'), rWa = wa && link('Invia su WhatsApp', '#', 'btn'), rMail = mail && link('Invia per email', '#', 'btn');
+if (rMail) $('rinvio').prepend(rMail);
+if (rWa) $('rinvio').prepend(rWa);
+const recensione = () => [`Ciao Isabel! Ecco la mia recensione (${fr.elements.voto.value} su 5).`, `Lettura: ${$('rlettura').value}.`, `Nome: ${$('rnome').value.trim() || 'anonimo'}.`, $('rtesto').value.trim()].join('\n');
+const pronta = e => {
+  const voto = fr.elements.voto.value;
+  if (voto && $('rtesto').value.trim()) return true;
+  e.preventDefault(); $('rstato').textContent = voto ? 'Scrivi prima due parole su com’è andata.' : 'Scegli prima un voto, da una a cinque stelle.'; $(voto ? 'rtesto' : 'v5').focus(); return false;
+};
+const aggiorna = () => {
+  $('rstato').textContent = '';
+  if (rWa) rWa.href = `https://wa.me/${wa}?text=${encodeURIComponent(recensione())}`;
+  if (rMail) rMail.href = `mailto:${mail}?subject=${encodeURIComponent('La mia recensione')}&body=${encodeURIComponent(recensione())}`;
+};
+fr.addEventListener('input', aggiorna); aggiorna();
+fr.addEventListener('submit', e => e.preventDefault());
+[rWa, rMail].forEach(a => a && a.addEventListener('click', pronta));
+$('rcopia').addEventListener('click', e => { if (pronta(e)) copia(recensione(), $('rstato')); });
+
+// Menu su telefono e tablet
+const menu = si => { $('apri').setAttribute('aria-expanded', si); document.body.classList.toggle('aperto', si); $('apri').textContent = si ? 'Chiudi' : 'Menu'; };
+$('apri').addEventListener('click', () => menu($('apri').getAttribute('aria-expanded') !== 'true'));
+document.querySelector('header').addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('aperto')) { menu(false); $('apri').focus(); } });
 $('nascita').addEventListener('change', matrice);
 matrice();
 }
