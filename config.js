@@ -1,8 +1,8 @@
 // I TUOI DATI: scrivi tra le virgolette e salva. Quello che resta vuoto non compare sul sito.
 const CONFIG = {
-  whatsapp: "",    // con prefisso, solo cifre. Esempio: "39333..."
-  instagram: "",   // solo il nome utente, senza @
-  email: "",
+  whatsapp: "+39 345 3250505",    // con il prefisso +39
+  instagram: "cartomantemilano",   // solo il nome utente, senza @
+  email: "isabelcartomante@outlook.com",
   partitaIva: "",
   prezzi: {        // Esempio: "40 €, 45 minuti"
     carte: "",

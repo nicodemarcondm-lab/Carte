@@ -11,11 +11,11 @@ document.querySelectorAll('[data-price]').forEach(e => e.textContent = CONFIG.pr
 const wa = CONFIG.whatsapp.replace(/\D/g, ''), ig = CONFIG.instagram.replace('@', '').trim(), mail = CONFIG.email.trim();
 const link = (testo, href, cls) => Object.assign(document.createElement('a'), { textContent: testo, href, className: cls || '' });
 const contatti = [];
-if (wa) contatti.push(link('WhatsApp', 'https://wa.me/' + wa));
+if (wa) contatti.push(link('WhatsApp ' + CONFIG.whatsapp, 'https://wa.me/' + wa));
 if (ig) contatti.push(link('Instagram @' + ig, 'https://www.instagram.com/' + ig + '/'));
 if (mail) contatti.push(link(mail, 'mailto:' + mail));
 if (CONFIG.partitaIva) contatti.push('P. IVA ' + CONFIG.partitaIva);
-contatti.forEach((c, i) => $('contatti').append(i ? ' · ' : '', c));
+contatti.forEach(c => $('contatti').append(c.nodeType ? c : Object.assign(document.createElement('span'), { textContent: c })));
 
 // Matrice del destino
 const arcani = ['Il Bagatto', 'La Sacerdotessa', "L’Imperatrice", "L’Imperatore", 'Il Papa', 'Gli Amanti', 'Il Carro', 'La Giustizia', "L’Eremita", 'La Ruota della Fortuna', 'La Forza', "L’Appeso", 'La Morte', 'La Temperanza', 'Il Diavolo', 'La Torre', 'Le Stelle', 'La Luna', 'Il Sole', 'Il Giudizio', 'Il Mondo', 'Il Matto'];
