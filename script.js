@@ -70,25 +70,47 @@ $('copia').addEventListener('click', () => copia($('testo').textContent, $('stat
 const el = (tag, testo, cls) => Object.assign(document.createElement(tag), { textContent: testo || '', className: cls || '' });
 const pubblicate = CONFIG.recensioni || [];
 $('vuoto').hidden = pubblicate.length > 0;
-pubblicate.forEach(r => {
+const scheda = r => {
   const li = el('li'), v = Math.min(5, Math.max(1, Math.round(r.voto) || 5)), st = el('p', '★'.repeat(v) + '☆'.repeat(5 - v), 'voto');
-  st.setAttribute('role', 'img'); st.setAttribute('aria-label', v + ' stelle su 5');
+  st.setAttribute('role', 'img'); st.setAttribute('aria-label', v + (v === 1 ? ' stella' : ' stelle') + ' su 5');
   li.append(st, el('blockquote', r.testo), el('p', [r.nome, r.lettura].filter(Boolean).join(', '), 'firma'));
-  $('elenco').append(li);
-});
+  return li;
+};
+$('elenco').append(...pubblicate.map(scheda));
+
+// Con l'archivio attivo la recensione esce subito; senza, si passa da WhatsApp
+const inizio = Date.now();
+const archivio = fetch('api/recensioni').then(r => r.ok ? r.json() : null).then(lista => {
+  if (!Array.isArray(lista)) return false;
+  $('elenco').prepend(...lista.map(scheda)); $('vuoto').hidden = $('elenco').children.length > 0;
+  $('rnota').textContent = 'Compare subito qui, con il nome che hai scritto.'; $('verifica').hidden = $('privacy').hidden = false;
+  return true;
+}).catch(() => false);
 $('stelle').innerHTML = [5, 4, 3, 2, 1].map(n => `<input type="radio" name="voto" id="v${n}" value="${n}"><label for="v${n}" aria-label="${n} ${n === 1 ? 'stella' : 'stelle'}">★</label>`).join('');
 Object.values(letture).forEach(t => $('rlettura').append(new Option(t)));
 const fr = $('frecensione');
 const recensione = () => [`Ciao Isabel! Ecco la mia recensione (${fr.elements.voto.value} su 5).`, `Lettura: ${$('rlettura').value}.`, `Nome: ${$('rnome').value.trim() || 'anonimo'}.`, $('rtesto').value.trim()].join('\n');
 fr.addEventListener('input', () => { $('rstato').textContent = ''; });
-fr.addEventListener('submit', e => {
+fr.addEventListener('submit', async e => {
   e.preventDefault();
   const voto = fr.elements.voto.value;
   if (!voto || !$('rtesto').value.trim()) {
     $('rstato').textContent = voto ? 'Scrivi prima due parole su com’è andata.' : 'Scegli prima un voto, da una a cinque stelle.';
     $(voto ? 'rtesto' : 'v5').focus(); return;
   }
-  // Il sito non ha un archivio: la recensione arriva a Isabel, che la aggiunge in config.js
+  const tasto = fr.querySelector('button');
+  if (tasto.disabled) return;
+  if (await archivio) {
+    tasto.disabled = true; $('rstato').textContent = 'Un momento…';
+    try {
+      const r = await fetch('api/recensioni', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: $('rnome').value, lettura: $('rlettura').value, voto: +voto, testo: $('rtesto').value, sito: $('sito').value, attesa: Date.now() - inizio }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.errore);
+      const li = scheda(d); $('elenco').prepend(li); $('vuoto').hidden = true; fr.reset();
+      $('rstato').textContent = 'Grazie! La tua recensione è online.'; li.scrollIntoView({ block: 'center' });
+    } catch (x) { $('rstato').textContent = x instanceof TypeError || x instanceof SyntaxError ? 'Connessione non riuscita. Riprova tra poco.' : x.message; }
+    tasto.disabled = false; return;
+  }
   const t = encodeURIComponent(recensione());
   if (wa) { open(`https://wa.me/${wa}?text=${t}`, '_blank', 'noopener'); $('rstato').textContent = 'Ultimo passo: premi invia su WhatsApp. Appena la leggo, compare qui.'; }
   else if (mail) location.href = `mailto:${mail}?subject=${encodeURIComponent('La mia recensione')}&body=${t}`;

@@ -10,7 +10,7 @@
 <meta property="og:description" content="Cartomanzia e letture simboliche, per vederci più chiaro.">
 <meta property="og:image" content="https://nicodemarcondm-lab.github.io/Carte/img/home.webp?v=5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23960a24'/%3E%3Cpath d='M16 5l2.4 8.6L27 16l-8.6 2.4L16 27l-2.4-8.6L5 16l8.6-2.4z' fill='%23fbd3d6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <a class="skip" href="#carte">Vai alle letture</a>
@@ -152,6 +152,7 @@
       <h2>Recensioni</h2>
       <p class="sub" id="vuoto">Ancora nessuna recensione. La prima può essere la tua.</p>
       <ul id="elenco"></ul>
+      <p class="note" id="verifica" hidden>Le recensioni compaiono automaticamente, senza verificare che chi scrive abbia fatto una lettura.</p>
     </div>
     <form id="frecensione">
       <h3>Scrivi la tua</h3>
@@ -165,7 +166,8 @@
       <select id="rlettura"></select>
       <label for="rtesto">Com’è andata?</label>
       <textarea id="rtesto" rows="4" maxlength="600"></textarea>
-      <p class="note">Si apre WhatsApp con la recensione già pronta: inviala e la pubblico qui, con il nome che hai scritto.</p>
+      <p class="trappola" aria-hidden="true"><label for="sito">Non compilare</label><input id="sito" tabindex="-1" autocomplete="off"></p>
+      <p class="note" id="rnota">Si apre WhatsApp con la recensione già pronta: inviala e la pubblico qui, con il nome che hai scritto.</p>
       <p class="act"><button class="btn">Pubblica</button></p>
       <p class="note" id="rstato" role="status"></p>
     </form>
@@ -198,10 +200,10 @@
 <footer>
   <p class="logo">Isabel</p>
   <p>Le letture sono un momento di riflessione e intrattenimento, riservato a persone maggiorenni.</p>
-  <p>Questo sito non usa cookie e non salva i dati che scrivi: restano sul tuo dispositivo finché non mi mandi il messaggio.</p>
+  <p>Questo sito non usa cookie. Quello che scrivi resta sul tuo dispositivo finché non mi mandi il messaggio o pubblichi una recensione. <a id="privacy" href="privacy.html" hidden>Privacy</a></p>
   <p id="contatti"></p>
 </footer>
 <script src="config.js?v=6"></script>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>

@@ -85,6 +85,14 @@ blockquote{margin:0;font-size:20px;white-space:pre-line;overflow-wrap:anywhere}
 @media(hover:hover){.stelle label:hover,.stelle label:hover~label{color:#c2374f}}
 .stelle input:focus-visible+label{outline:3px solid var(--ink);border-radius:8px}
 
+.trappola{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+.btn:disabled{opacity:.6;cursor:default}
+footer a{text-underline-offset:5px}
+.pagina{max-width:820px;margin:auto;padding:28px var(--g) 90px;display:grid;gap:16px;justify-items:start}
+.pagina .logo{font-size:28px;text-decoration:none}.pagina h1{font-size:clamp(38px,6vw,64px);margin:36px 0 8px}.pagina h2{font-size:26px;margin-top:20px}.pagina p{max-width:62ch}
+#entra{display:grid;gap:12px;width:min(100%,380px)}.pagina #elenco{width:100%}.pagina #elenco li{background:var(--rosa);justify-items:start}
+
 label,legend{padding:0;color:var(--rosso);font-size:19px}
 input,textarea,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--rosso);border-radius:14px;padding:12px 18px;min-height:54px;width:100%}
 ::placeholder{color:#7d5058;opacity:1}
