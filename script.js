@@ -78,24 +78,22 @@ pubblicate.forEach(r => {
 });
 $('stelle').innerHTML = [5, 4, 3, 2, 1].map(n => `<input type="radio" name="voto" id="v${n}" value="${n}"><label for="v${n}" aria-label="${n} ${n === 1 ? 'stella' : 'stelle'}">★</label>`).join('');
 Object.values(letture).forEach(t => $('rlettura').append(new Option(t)));
-const fr = $('frecensione'), rWa = wa && link('Invia su WhatsApp', '#', 'btn'), rMail = mail && link('Invia per email', '#', 'btn');
-if (rMail) $('rinvio').prepend(rMail);
-if (rWa) $('rinvio').prepend(rWa);
+const fr = $('frecensione');
 const recensione = () => [`Ciao Isabel! Ecco la mia recensione (${fr.elements.voto.value} su 5).`, `Lettura: ${$('rlettura').value}.`, `Nome: ${$('rnome').value.trim() || 'anonimo'}.`, $('rtesto').value.trim()].join('\n');
-const pronta = e => {
+fr.addEventListener('input', () => { $('rstato').textContent = ''; });
+fr.addEventListener('submit', e => {
+  e.preventDefault();
   const voto = fr.elements.voto.value;
-  if (voto && $('rtesto').value.trim()) return true;
-  e.preventDefault(); $('rstato').textContent = voto ? 'Scrivi prima due parole su com’è andata.' : 'Scegli prima un voto, da una a cinque stelle.'; $(voto ? 'rtesto' : 'v5').focus(); return false;
-};
-const aggiorna = () => {
-  $('rstato').textContent = '';
-  if (rWa) rWa.href = `https://wa.me/${wa}?text=${encodeURIComponent(recensione())}`;
-  if (rMail) rMail.href = `mailto:${mail}?subject=${encodeURIComponent('La mia recensione')}&body=${encodeURIComponent(recensione())}`;
-};
-fr.addEventListener('input', aggiorna); aggiorna();
-fr.addEventListener('submit', e => e.preventDefault());
-[rWa, rMail].forEach(a => a && a.addEventListener('click', pronta));
-$('rcopia').addEventListener('click', e => { if (pronta(e)) copia(recensione(), $('rstato')); });
+  if (!voto || !$('rtesto').value.trim()) {
+    $('rstato').textContent = voto ? 'Scrivi prima due parole su com’è andata.' : 'Scegli prima un voto, da una a cinque stelle.';
+    $(voto ? 'rtesto' : 'v5').focus(); return;
+  }
+  // Il sito non ha un archivio: la recensione arriva a Isabel, che la aggiunge in config.js
+  const t = encodeURIComponent(recensione());
+  if (wa) { open(`https://wa.me/${wa}?text=${t}`, '_blank', 'noopener'); $('rstato').textContent = 'Ultimo passo: premi invia su WhatsApp. Appena la leggo, compare qui.'; }
+  else if (mail) location.href = `mailto:${mail}?subject=${encodeURIComponent('La mia recensione')}&body=${t}`;
+  else copia(recensione(), $('rstato'));
+});
 
 // Menu su telefono e tablet
 const menu = si => { $('apri').setAttribute('aria-expanded', si); document.body.classList.toggle('aperto', si); $('apri').textContent = si ? 'Chiudi' : 'Menu'; };
