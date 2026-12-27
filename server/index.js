@@ -1,4 +1,4 @@
-// Recensioni: lettura e pubblicazione automatica, più la gestione riservata a Isabel.
+// Prenotazioni per email, recensioni automatiche e gestione riservata a Isabel.
 const LETTURE = ['Cartomanzia', 'Lettura della mano', 'Lettura sciamanica', 'Matrice del destino', 'Pendolo: risposte', 'Pendolo: bilanciamento dei chakra', 'Evento privato'];
 const PER_PERSONA = 3, PER_GIORNO = 60, TENTATIVI = 10; // limiti in un giorno
 
@@ -21,14 +21,46 @@ const chiave = async (tipo, req, env) => tipo + ':' + hex(await impronta([req.he
 const conta = async (db, k) => (await db.prepare('INSERT INTO limiti (chiave, giorno, n) VALUES (?1, ?2, 1) ON CONFLICT (chiave, giorno) DO UPDATE SET n = n + 1 RETURNING n').bind(k, oggi()).first()).n;
 const quanti = async (db, k) => (await db.prepare('SELECT n FROM limiti WHERE chiave = ?1 AND giorno = ?2').bind(k, oggi()).first())?.n || 0;
 
-async function pubblica(req, env) {
-  const db = env.DB, origine = req.headers.get('Origin');
+// Controlli comuni ai due moduli: stessa provenienza, dimensioni, campo trappola e tempo minimo
+async function leggi(req) {
+  const origine = req.headers.get('Origin');
   if (origine && origine !== new URL(req.url).origin) return errore('Richiesta non valida.', 403);
   if (!(req.headers.get('Content-Type') || '').startsWith('application/json')) return errore('Richiesta non valida.', 415);
   const corpo = await req.text();
   if (corpo.length > 6000) return errore('Il testo è troppo lungo.', 413);
   let r; try { r = JSON.parse(corpo); } catch { return errore('Richiesta non valida.', 400); }
-  if (!r || typeof r !== 'object' || r.sito || !(r.attesa >= 3000)) return errore('Non sono riuscita a pubblicarla. Riprova tra qualche secondo.', 400);
+  if (!r || typeof r !== 'object' || r.sito || !(r.attesa >= 3000)) return errore('Non ha funzionato. Riprova tra qualche secondo.', 400);
+  return r;
+}
+
+// Le prenotazioni arrivano per email e non vengono salvate nell'archivio.
+async function prenota(req, env) {
+  if (env.PRENOTAZIONI_EMAIL !== 'si') return errore('Al momento le prenotazioni passano da WhatsApp.', 503);
+  const db = env.DB, r = await leggi(req);
+  if (r instanceof Response) return r;
+  const riga = (t, max) => pulisci(t, max).replace(/\s+/g, ' ');
+  const nome = riga(r.nome, 60), contatto = riga(r.contatto, 100), domanda = pulisci(r.domanda, 600), nascita = riga(r.nascita, 10);
+  const email = /^[^\s@<>",;:]+@[^\s@<>",;:]+\.[a-z]{2,}$/i.test(contatto), telefono = /^\+?[\d\s().\/-]+$/.test(contatto) && contatto.replace(/\D/g, '').length >= 8;
+  if (!LETTURE.includes(r.lettura)) return errore('Scegli una lettura.', 400);
+  const quando = `${r.data} ${r.ora}`, giorno = new Date(`${r.data}T12:00:00Z`);
+  if (!/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d$/.test(quando) || isNaN(giorno) || giorno.toISOString().slice(0, 10) !== r.data) return errore('Scegli giorno e orario.', 400);
+  const adesso = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', dateStyle: 'short', timeStyle: 'short' }).format();
+  if (quando <= adesso || giorno - Date.now() > 200 * 864e5) return errore('Questo orario non è più disponibile. Scegline un altro.', 400);
+  if (!nome) return errore('Scrivi come ti chiami.', 400);
+  if (!email && !telefono) return errore('Lascia un’email o un numero di telefono valido, così posso risponderti.', 400);
+  if (await conta(db, await chiave('p', req, env)) > 5 || await conta(db, 'prenotazioni') > 80) return errore('Troppe richieste per oggi. Scrivimi su WhatsApp.', 429);
+  const data = giorno.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  await env.EMAIL.send({
+    to: env.EMAIL_A, from: { email: env.EMAIL_DA, name: 'Prenotazioni dal sito' }, ...(email && { replyTo: contatto }),
+    subject: `Prenotazione: ${r.lettura}, ${data} alle ${r.ora}`,
+    text: ['Nuova richiesta dal sito.', '', `Lettura: ${r.lettura}`, `Quando: ${data}, ore ${r.ora}`, `Nome: ${nome}`, `Contatto: ${contatto}`, nascita ? `Data di nascita: ${nascita}` : null, domanda ? `\n${r.lettura === 'Evento privato' ? 'Evento' : 'Domanda'}:\n${domanda}` : null, '', 'La richiesta non è ancora confermata: rispondi alla persona per confermare.'].filter(x => typeof x === 'string').join('\n')
+  });
+  return json({ ok: true }, 201);
+}
+
+async function pubblica(req, env) {
+  const db = env.DB, r = await leggi(req);
+  if (r instanceof Response) return r;
   const nome = pulisci(r.nome, 40).replace(/\n/g, ' ') || 'Anonimo', testo = pulisci(r.testo, 600);
   if (!Number.isInteger(r.voto) || r.voto < 1 || r.voto > 5) return errore('Scegli un voto, da una a cinque stelle.', 400);
   if (testo.length < 3) return errore('Scrivi due parole su com’è andata.', 400);
@@ -67,6 +99,11 @@ export default {
         await prepara(env.DB);
         if (req.method === 'GET') return json((await env.DB.prepare('SELECT nome, lettura, voto, testo, data FROM recensioni ORDER BY id DESC LIMIT 100').all()).results);
         if (req.method === 'POST') return await pubblica(req, env);
+        return errore('Metodo non previsto.', 405);
+      }
+      if (url.pathname === '/api/prenotazioni') {
+        if (req.method === 'GET') return json({ attivo: env.PRENOTAZIONI_EMAIL === 'si' });
+        if (req.method === 'POST') { await prepara(env.DB); return await prenota(req, env); }
         return errore('Metodo non previsto.', 405);
       }
       if (url.pathname === '/api/gestione') { await prepara(env.DB); return await gestione(req, env, url); }

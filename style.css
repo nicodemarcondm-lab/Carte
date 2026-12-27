@@ -109,6 +109,22 @@ fieldset{border:0;margin:22px 0 0;padding:0}
 .opts label:has(:checked){background:var(--rosso);color:var(--panna)}
 .opts label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 .opts small{font-size:16px}
+.quando{display:grid;gap:14px;margin:0!important}
+.cal{background:#fff;border:1px solid var(--rosso);border-radius:18px;padding:14px;margin-top:12px}
+.mese{display:flex;align-items:center;justify-content:space-between}
+.mese strong{font:700 21px/1.2 var(--t);color:var(--rosso);text-transform:capitalize}
+.mese button{width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--rosso);font:32px/1 Rosarivo,Georgia,serif;cursor:pointer}
+.sett,.giorni{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.sett{font-size:15px;font-style:italic;padding:6px 0}
+.giorni{gap:2px}
+.giorni button{height:46px;border:0;border-radius:12px;background:none;color:var(--ink);font:18px/1 Rosarivo,Georgia,serif;cursor:pointer;padding:0}
+.giorni .oggi{box-shadow:inset 0 0 0 1px var(--rosso)}
+.cal button:disabled{color:#b79aa0;cursor:default}
+.ore{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.ore button{min-height:46px;border:1px solid var(--rosso);border-radius:99px;background:#fff;color:var(--ink);font:17px/1 Rosarivo,Georgia,serif;cursor:pointer}
+@media(hover:hover){.giorni button:enabled:hover,.ore button:hover,.mese button:enabled:hover{background:var(--rosa)}}
+.giorni button[aria-pressed=true],.ore button[aria-pressed=true]{background:var(--rosso)!important;color:var(--panna)}
+#orari{display:grid;gap:10px}.scelto{font:700 19px/1.3 var(--t);color:var(--rosso)}.fascia{font-style:italic}
 .msg{background:var(--rosa);border-radius:14px;padding:20px 24px;margin:12px 0 6px;display:grid;gap:8px}
 .msg h3{font-size:20px}#testo{white-space:pre-line;overflow-wrap:anywhere}
 

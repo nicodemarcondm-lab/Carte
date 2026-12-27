@@ -7,5 +7,12 @@
   "assets": { "directory": "./", "run_worker_first": ["/api/*"] },
   // L'archivio delle recensioni viene creato da Cloudflare alla prima pubblicazione.
   "d1_databases": [{ "binding": "DB" }],
+  // Prenotazioni via email: mettere "si" quando dominio ed email sono confermati su Cloudflare.
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": {
+    "PRENOTAZIONI_EMAIL": "no",
+    "EMAIL_A": "isabelcartomante@outlook.com",
+    "EMAIL_DA": "prenotazioni@isabel-cartomante.it"
+  },
   "observability": { "enabled": true }
 }

@@ -1,5 +1,6 @@
 {
 const $ = id => document.getElementById(id);
+const el = (tag, testo, cls) => Object.assign(document.createElement(tag), { textContent: testo || '', className: cls || '' });
 const letture = {
   carte: 'Cartomanzia', mano: 'Lettura della mano', sciamanica: 'Lettura sciamanica',
   matrice: 'Matrice del destino', pendoloRisposte: 'Pendolo: risposte', pendoloChakra: 'Pendolo: bilanciamento dei chakra',
@@ -45,29 +46,106 @@ $('scelte').innerHTML = Object.keys(letture).map((k, i) => `<label for="s-${k}">
 for (const k in letture) $('s-' + k).parentNode.querySelector('small').textContent = CONFIG.prezzi[k] || '';
 const form = $('fprenota'), invio = $('invio');
 const bWa = wa && link('Invia su WhatsApp', '#', 'btn'), bMail = mail && link('Invia per email', '#', 'btn');
-if (bMail) invio.prepend(bMail);
-if (bWa) invio.prepend(bWa);
-if (ig) invio.append(link('Apri Instagram', 'https://ig.me/m/' + ig, 'lnk'));
+if (bWa) invio.append(bWa);
+if (bMail) invio.append(bMail);
+
+// Calendario: giorni e orari sono sempre quelli italiani
+const cal = { dalle: '08:00', ultima: '22:30', ogni: 30, chiuso: [], ...CONFIG.calendario };
+const italia = (piu = 0) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', dateStyle: 'short', timeStyle: 'short' }).format(Date.now() + piu);
+const iso = d => d.toISOString().slice(0, 10), utc = g => new Date(g + 'T12:00:00Z');
+const esteso = (g, o) => utc(g).toLocaleDateString('it-IT', { timeZone: 'UTC', ...o });
+const minuti = o => o.split(':').reduce((h, m) => h * 60 + +m, 0);
+const slot = []; for (let m = minuti(cal.dalle); m <= minuti(cal.ultima); m += cal.ogni) slot.push([m / 60 | 0, m % 60].map(x => String(x).padStart(2, '0')).join(':'));
+const liberi = g => cal.chiuso.includes(g) ? [] : slot.filter(o => `${g} ${o}` >= italia(36e5)); // almeno un'ora di preavviso
+const oggi = italia().slice(0, 10), ultimo = iso(new Date(+utc(oggi) + 90 * 864e5));
+let vista = oggi.slice(0, 7), data = '', ora = '';
+const sposta = (m, n) => iso(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1 + n, 1, 12))).slice(0, 7);
+function disegna() {
+  const primo = utc(vista + '-01'), vuoti = (primo.getUTCDay() + 6) % 7, fine = new Date(Date.UTC(+vista.slice(0, 4), +vista.slice(5), 0)).getUTCDate();
+  $('mese').textContent = esteso(vista + '-01', { month: 'long', year: 'numeric' });
+  $('prima').disabled = vista <= oggi.slice(0, 7); $('dopo').disabled = vista >= ultimo.slice(0, 7);
+  $('giorni').replaceChildren(...Array.from({ length: fine }, (_, i) => {
+    const g = `${vista}-${String(i + 1).padStart(2, '0')}`, b = Object.assign(document.createElement('button'), { type: 'button', textContent: i + 1, disabled: g < oggi || g > ultimo || !liberi(g).length });
+    b.dataset.g = g; if (!i) b.style.gridColumnStart = vuoti + 1;
+    b.setAttribute('aria-label', esteso(g, { weekday: 'long', day: 'numeric', month: 'long' })); b.setAttribute('aria-pressed', g === data);
+    if (g === oggi) b.className = 'oggi';
+    return b;
+  }));
+}
+function orari() {
+  const box = $('orari'); box.replaceChildren();
+  if (!data) { box.append(el('p', 'Tocca un giorno per vedere gli orari.', 'note')); return; }
+  box.append(el('p', esteso(data, { weekday: 'long', day: 'numeric', month: 'long' }), 'scelto'));
+  const lista = liberi(data);
+  for (const [nome, da, a] of [['Mattina', '00:00', '13:00'], ['Pomeriggio', '13:00', '19:00'], ['Sera', '19:00', '24:00']]) {
+    const ore = lista.filter(o => o >= da && o < a); if (!ore.length) continue;
+    const g = el('div', '', 'ore'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nome);
+    g.append(...ore.map(o => { const b = el('button', o); b.type = 'button'; b.dataset.o = o; b.setAttribute('aria-pressed', o === ora); return b; }));
+    box.append(el('p', nome, 'fascia'), g);
+  }
+}
+$('prima').addEventListener('click', () => { vista = sposta(vista, -1); disegna(); });
+$('dopo').addEventListener('click', () => { vista = sposta(vista, 1); disegna(); });
+$('giorni').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  data = b.dataset.g; if (!liberi(data).includes(ora)) ora = '';
+  $('giorni').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); orari(); scrivi();
+});
+$('orari').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  ora = b.dataset.o; $('orari').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); scrivi();
+});
+disegna();
+
 function scrivi() {
-  const s = form.elements.lettura.value, nome = $('nome').value.trim(), q = $('quando').value.trim(), dom = $('domanda').value.trim();
-  const ev = s === 'evento';
+  const s = form.elements.lettura.value, nome = $('nome').value.trim(), dom = $('domanda').value.trim();
+  const ev = s === 'evento', q = data && ora && `${esteso(data, { weekday: 'long', day: 'numeric', month: 'long' })} alle ${ora}`;
   $('ldomanda').textContent = ev ? 'Dove, e quante persone sarete?' : 'Cosa vuoi chiedere? (facoltativo)';
-  const t = [`Ciao Isabel${nome ? ', sono ' + nome : ''}! ${ev ? 'Vorrei le tue letture a un evento privato' : 'Vorrei prenotare: ' + letture[s]}.`, s === 'matrice' && nascita && `Sono nata/o il ${nascita}.`, q && `Quando: ${q}.`, dom && `${ev ? 'L’evento' : 'La mia domanda'}: ${dom}`].filter(Boolean).join('\n');
+  const t = [`Ciao Isabel${nome ? ', sono ' + nome : ''}! ${ev ? 'Vorrei le tue letture a un evento privato' : 'Vorrei prenotare: ' + letture[s]}.`, q && `Quando: ${q}.`, s === 'matrice' && nascita && `Sono nata/o il ${nascita}.`, dom && `${ev ? 'L’evento' : 'La mia domanda'}: ${dom}`].filter(Boolean).join('\n');
   $('testo').textContent = t; $('stato').textContent = '';
   if (bWa) bWa.href = `https://wa.me/${wa}?text=${encodeURIComponent(t)}`;
   if (bMail) bMail.href = `mailto:${mail}?subject=${encodeURIComponent('Prenotazione: ' + letture[s])}&body=${encodeURIComponent(t)}`;
 }
 form.addEventListener('input', scrivi);
-form.addEventListener('submit', e => e.preventDefault());
 document.querySelectorAll('[data-s]').forEach(a => a.addEventListener('click', () => { $('s-' + a.dataset.s).checked = true; scrivi(); }));
+const manca = (testo, campo) => { $('stato').textContent = testo; campo.focus(); if (campo.tagName === 'BUTTON') campo.scrollIntoView({ block: 'center' }); return false; };
+const quando = () => {
+  if (data && ora && !liberi(data).includes(ora)) { ora = ''; orari(); scrivi(); }
+  if (!data) return manca('Scegli prima il giorno sul calendario.', $('giorni').querySelector('button:enabled') || $('dopo'));
+  return !!ora || manca('Scegli anche l’orario.', $('orari').querySelector('button'));
+};
+[bWa, bMail].forEach(a => a && a.addEventListener('click', e => { if (!quando()) e.preventDefault(); }));
+
+// Invio diretto all'email di Isabel, quando è attivo sul server; altrimenti restano WhatsApp ed email
+const inizio = Date.now();
+fetch('api/prenotazioni').then(r => r.ok ? r.json() : {}).then(r => {
+  if (!r.attivo) return;
+  $('invia').hidden = $('contatto').hidden = $('lcontatto').hidden = false;
+  if (bMail) bMail.hidden = true;
+  if (bWa) bWa.textContent = 'Preferisco WhatsApp';
+}).catch(() => {});
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('invia'), s = form.elements.lettura.value;
+  if (b.hidden || b.disabled || !quando()) return;
+  if (!$('nome').value.trim()) return manca('Scrivi come ti chiami.', $('nome'));
+  if (!$('contatto').value.trim()) return manca('Lascia un’email o un telefono, così posso risponderti.', $('contatto'));
+  b.disabled = true; $('stato').textContent = 'Un momento…';
+  try {
+    const r = await fetch('api/prenotazioni', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lettura: letture[s], data, ora, nome: $('nome').value, contatto: $('contatto').value, domanda: $('domanda').value, nascita: s === 'matrice' ? nascita : '', sito: $('sito').value, attesa: Date.now() - inizio }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.errore);
+    const q = `${esteso(data, { weekday: 'long', day: 'numeric', month: 'long' })} alle ${ora}`;
+    data = ora = ''; $('domanda').value = ''; disegna(); orari(); scrivi();
+    $('stato').textContent = `Richiesta inviata per ${q}. Ti rispondo per confermare.`;
+  } catch (x) { $('stato').textContent = x instanceof TypeError || x instanceof SyntaxError ? 'Invio non riuscito. Riprova o scrivimi su WhatsApp.' : x.message; }
+  b.disabled = false;
+});
 const copia = async (testo, stato) => {
   try { await navigator.clipboard.writeText(testo); stato.textContent = 'Copiato. Ora incollalo in un messaggio per me.'; }
   catch { stato.textContent = 'La copia automatica non è riuscita: seleziona il testo e copialo a mano.'; }
 };
-$('copia').addEventListener('click', () => copia($('testo').textContent, $('stato')));
 
 // Recensioni: quelle pubblicate stanno in config.js, quelle nuove arrivano come messaggio
-const el = (tag, testo, cls) => Object.assign(document.createElement(tag), { textContent: testo || '', className: cls || '' });
 const pubblicate = CONFIG.recensioni || [];
 $('vuoto').hidden = pubblicate.length > 0;
 const scheda = r => {
@@ -79,7 +157,6 @@ const scheda = r => {
 $('elenco').append(...pubblicate.map(scheda));
 
 // Con l'archivio attivo la recensione esce subito; senza, si passa da WhatsApp
-const inizio = Date.now();
 const archivio = fetch('api/recensioni').then(r => r.ok ? r.json() : null).then(lista => {
   if (!Array.isArray(lista)) return false;
   $('elenco').prepend(...lista.map(scheda)); $('vuoto').hidden = $('elenco').children.length > 0;

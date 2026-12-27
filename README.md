@@ -2,7 +2,8 @@
 
 Sito statico, senza installazione: apri `index.html` nel browser.
 
-- `config.js`: WhatsApp, Instagram, email, partita IVA e prezzi. È l'unico file da compilare. Qui si aggiungono anche le recensioni ricevute, una riga ciascuna.
+- `config.js`: WhatsApp, Instagram, email, partita IVA, prezzi, orari e giorni di chiusura del calendario. È l'unico file da compilare. Qui si aggiungono anche le recensioni ricevute, una riga ciascuna.
+- Prenotazioni via email: si attivano in `wrangler.jsonc` mettendo `PRENOTAZIONI_EMAIL` a `si`, dopo aver confermato su Cloudflare il dominio e l’indirizzo che le riceve. Finché è `no` il modulo passa da WhatsApp o email.
 - `index.html`: i testi.
 - `style.css`, `script.js`: grafica, calcolo della matrice, messaggio di prenotazione.
 - `img/`: scene 3D originali, create con Blender dagli script in `scene/`. `chi-sono.webp` è la foto fornita da Isabel. Titoli e numeri delle carte nelle scene sono riscritti in italiano (`scene/carte_it.py`).

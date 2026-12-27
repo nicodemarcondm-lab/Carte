@@ -4,6 +4,12 @@ const CONFIG = {
   instagram: "cartomantemilano",   // solo il nome utente, senza @
   email: "isabelcartomante@outlook.com",
   partitaIva: "",
+  calendario: {
+    dalle: "08:00",
+    ultima: "22:30",  // inizio dell'ultima lettura
+    ogni: 30,         // minuti
+    chiuso: []        // giorni in cui non ricevi. Esempio: ["2027-08-15", "2027-12-25"]
+  },
   prezzi: {        // Esempio: "40 €, 45 minuti"
     carte: "",
     mano: "",
